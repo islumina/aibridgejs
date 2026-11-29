@@ -28,6 +28,9 @@ Development and maintenance run primarily through the Codex CLI on the owner's m
 - No runtime dependency on other ai\*js packages, and never import them from `src/`. Each package ships its own small helpers instead. This does not cover `devDependencies`.
 - `src/` is framework-agnostic: no PixiJS, Svelte, React, DOM-renderer or Node-only imports outside the subpaths that already exist for them.
 - Do not add runtime dependencies. Adding a devDependency needs a reason in the PR.
+- Keep peers in `peerDependencies` and a compatible version in `devDependencies` for tests. Never move a peer to `dependencies`. Get the owner's approval before adding a peer or widening its version range.
+- The main entry point may import a required peer when core functionality uses it, as aiaudiojs does with `howler`.
+- Mark optional peers with `peerDependenciesMeta.<peer>.optional: true`. Import them only within their dedicated subpath, including type-only imports. Keep the root entry point usable without them (aispritejs uses `pixi.js` types only in `/pixi`, and aifsmjs uses `fast-check` only in `/pbt`).
 - TypeScript strict with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. No new `any` in `src/`; use `unknown` and narrow it.
 - Do not expose `internal/*`. A new public export must be added to `STABILITY.md` in the same change.
 - Do not raise a gzip budget in `scripts/check-size.mjs` without a rationale in `CHANGELOG.md` and the owner's agreement.
