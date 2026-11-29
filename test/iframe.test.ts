@@ -159,6 +159,7 @@ describe("aibridgejs iframe adapter", () => {
     const host = createHost();
     const adapter = createIframeAdapter(host, {
       targetOrigin: "https://shell.example.com",
+      postTarget: { postMessage: vi.fn() },
       expectedSource: null,
     });
     const seen: BridgeEnvelope[] = [];
@@ -245,25 +246,23 @@ describe("aibridgejs iframe adapter", () => {
     expect(seen).toHaveLength(1);
   });
 
-  test("expectedSource: undefined skips source check (sentinel parity)", () => {
+  test("expectedSource: undefined defaults to postTarget", () => {
     const host = createHost();
+    const postTarget = { postMessage: vi.fn() };
+    const origin = "https://shell.example.com";
     const adapter = createIframeAdapter(host, {
-      targetOrigin: "https://shell.example.com",
+      targetOrigin: origin,
+      postTarget,
       expectedSource: undefined,
     });
     const seen: BridgeEnvelope[] = [];
     adapter.subscribe((envelope) => seen.push(envelope));
 
-    adapter.dispatchTestMessage(
-      { kind: "event", event: "test", timestamp: Date.now() },
-      { origin: "https://shell.example.com", source: { id: "anything" } },
-    );
-    adapter.dispatchTestMessage(
-      { kind: "event", event: "test2", timestamp: Date.now() },
-      { origin: "https://shell.example.com", source: null },
-    );
-
-    expect(seen).toHaveLength(2);
+    const data = { kind: "event", event: "test", timestamp: 1 };
+    host.fire({ data, origin, source: {} });
+    expect(seen).toHaveLength(0);
+    host.fire({ data, origin, source: postTarget });
+    expect(seen).toEqual([data]);
   });
 
   test("A16: malformed inbound is discarded", () => {

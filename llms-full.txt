@@ -147,6 +147,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 
 ### Breaking
 
+- `createIframeAdapter()` now treats `expectedSource: undefined` as omitted and checks inbound messages against the provided or inferred `postTarget` when available. Pass `expectedSource: null` for origin-only validation. Migration: callers that passed `expectedSource: undefined` to skip the source check (the 0.1.3 sentinel) must pass `null` instead.
 - `engines.node` is now `>=22.0.0` (was `>=18.0.0`). Node 18 and 20 are end-of-life and were never tested in CI. CI now runs Node 22, 24 and 26; releases publish from Node 26 (Active LTS).
 
 ### Changes

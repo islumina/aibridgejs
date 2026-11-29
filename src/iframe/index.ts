@@ -110,8 +110,7 @@ export function createIframeAdapter(
   }
 
   const postTarget: IframePostTarget | null = options.postTarget ?? inferPostTarget(host);
-  const expectedSource =
-    "expectedSource" in options ? options.expectedSource : (postTarget ?? null);
+  const { expectedSource = postTarget } = options;
 
   const subscribers = new Set<Subscriber>();
   const subCleanups = new Set<() => void>();
