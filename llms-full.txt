@@ -145,6 +145,10 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 
 ## [Unreleased]
 
+### Breaking
+
+- `engines.node` is now `>=22.0.0` (was `>=18.0.0`). Node 18 and 20 are end-of-life and were never tested in CI. CI now runs Node 22, 24 and 26; releases publish from Node 26 (Active LTS).
+
 ### Changes
 
 - Fixed: the bridge's inbound dispatch now reads an envelope's `kind`, and a response's `id`, exactly once inside a guard after validation, so an in-process envelope whose getter passes `isValidEnvelope()` and throws on a later read is dropped instead of escaping from the mock or Flutter adapter's `receive()` into its dispatch loop. The 0.6.0 envelope-getter fix covered validation and the response/event field reads but not these two re-reads.
