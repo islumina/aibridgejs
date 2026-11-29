@@ -34,7 +34,7 @@ on:
 
 jobs:
   publish:
-    name: publish (node 22)
+    name: publish (node 26)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -53,13 +53,13 @@ jobs:
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
         with:
-          node-version: 22
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
           cache: pnpm
 
       - name: Upgrade npm CLI for Trusted Publishing
-        # OIDC trusted publishing requires npm >= 11.5.1. Node 22 ships with
-        # an older npm, so install a pinned version explicitly — pinned, not
+        # OIDC trusted publishing requires npm >= 11.5.1. The npm bundled with Node may be
+        # older, so install a pinned version explicitly — pinned, not
         # @latest, because this job holds an OIDC token and must not run an
         # unvetted CLI fetched at publish time.
         run: npm install -g npm@11.16.0

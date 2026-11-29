@@ -143,6 +143,12 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
+## [Unreleased]
+
+### Breaking
+
+- `engines.node` is now `>=22.0.0` (was `>=18.0.0`). Node 18 and 20 are end-of-life and were never tested in CI. CI now runs Node 22, 24 and 26; releases publish from Node 26 (Active LTS).
+
 ## [0.6.0] - 2026-09-29
 
 ### Breaking

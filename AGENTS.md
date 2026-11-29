@@ -50,6 +50,8 @@ docker run --rm -v "$PWD":/work -w /work -e CI=true -e COREPACK_ENABLE_DOWNLOAD_
   bash -c 'corepack enable && pnpm install --frozen-lockfile && pnpm prepublishOnly'
 ```
 
+Node 25 and later no longer bundle corepack: on `node:26`, run `npm i -g corepack` before `corepack enable`. CI is unaffected because it installs pnpm with `pnpm/action-setup`.
+
 CI runs the Node versions listed in `.github/workflows/ci.yml`; `engines.node` in `package.json` is the supported floor. Coverage floors are set in `vitest.config.ts`; do not lower them. Report the raw gate output, not a summary of it.
 
 A subagent's or another tool's report that the gate passed is a lead, not a result. Re-run the gate on the committed tree before claiming it is green.
