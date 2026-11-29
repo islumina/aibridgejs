@@ -19,9 +19,13 @@ Read before changing code, in this order:
 
 A limitation listed in `REVIEW.md` as Documented or Deferred is a decision, not a bug to fix. Do not change it without the owner's agreement.
 
+## Who does what
+
+Development and maintenance run primarily through the Codex CLI on the owner's machine: Codex reviews the problem, then implements; Claude verifies (regression test fails on the old code, full gate on the committed tree) and reports. Neither pushes, merges or releases without the owner's explicit approval.
+
 ## Hard rules
 
-- No imports from, and no dependencies on, other ai\*js packages. Each package ships its own small helpers instead.
+- No runtime dependency on other ai\*js packages, and never import them from `src/`. Each package ships its own small helpers instead. This does not cover `devDependencies`.
 - `src/` is framework-agnostic: no PixiJS, Svelte, React, DOM-renderer or Node-only imports outside the subpaths that already exist for them.
 - Do not add runtime dependencies. Adding a devDependency needs a reason in the PR.
 - TypeScript strict with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. No new `any` in `src/`; use `unknown` and narrow it.
