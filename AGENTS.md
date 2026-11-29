@@ -32,7 +32,7 @@ A limitation listed in `REVIEW.md` as Documented or Deferred is a decision, not 
 
 ## How to change code
 
-1. Write the regression test first and confirm it fails against the current `src/`.
+1. Write the regression test first, in `test/` next to the existing tests for that module, and confirm it fails against the current `src/`.
 2. Make the smallest fix that turns it green. One defect per commit.
 3. Update `CHANGELOG.md` under `## [Unreleased]` (add the heading if it is missing) and the matching `REVIEW.md` row.
 4. After editing any file that `scripts/build-llms-full.mjs` concatenates (`README.md`, `CHANGELOG.md`, `STABILITY.md`, `CONTRIBUTING.md`, and `examples/README.md` where the script lists it), run `pnpm build:llms` so `llms-full.txt` matches. `llms.txt` is maintained by hand.
@@ -41,7 +41,7 @@ A limitation listed in `REVIEW.md` as Documented or Deferred is a decision, not 
 
 ## Verification
 
-The release gate is the full `pnpm prepublishOnly`; the exact steps are in this package's `package.json` scripts. Running only `pnpm test` or `pnpm build` is not verification.
+The release gate is the full `pnpm prepublishOnly`; the exact steps are in this package's `package.json` scripts. The local workflow list in `CONTRIBUTING.md` is a shorter day-to-day subset and may omit steps such as `verify:exports`; when the two differ, `prepublishOnly` wins. Running only `pnpm test` or `pnpm build` is not verification.
 
 This repo pins pnpm 12 through `packageManager`. A global pnpm 9 (seen with 9.12.3) fails with `packages field missing or empty`. Run pnpm through corepack, for example in a container:
 
