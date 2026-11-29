@@ -2,6 +2,12 @@
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
+## [Unreleased]
+
+### Fixed
+
+- `createIframeAdapter()` now treats `expectedSource: undefined` as omitted and checks inbound messages against the provided or inferred `postTarget` when available. Pass `expectedSource: null` for origin-only validation.
+
 ## [0.6.0] - 2026-09-29
 
 ### Breaking
