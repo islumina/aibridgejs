@@ -72,6 +72,19 @@ describe("aibridgejs mock adapter", () => {
     expect(seen).toHaveLength(0);
   });
 
+  test("subscribe with malformed signal throws without leaking subscriber or breaking dispose", async () => {
+    const adapter = createMockAdapter();
+    const seen: BridgeEnvelope[] = [];
+    expect(() =>
+      adapter.subscribe((envelope) => seen.push(envelope), {
+        signal: { aborted: false } as unknown as AbortSignal,
+      }),
+    ).toThrow(TypeError);
+    await adapter.post({ kind: "event", event: "ping", timestamp: Date.now() });
+    expect(seen).toHaveLength(0);
+    expect(() => adapter.dispose()).not.toThrow();
+  });
+
   test("subscribe with signal removes listener on abort", async () => {
     const adapter = createMockAdapter();
     const seen: BridgeEnvelope[] = [];

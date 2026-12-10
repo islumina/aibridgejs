@@ -403,6 +403,23 @@ describe("aibridgejs iframe adapter", () => {
     expect(seen).toHaveLength(0);
   });
 
+  test("subscribe with malformed signal throws without leaking subscriber or breaking dispose", () => {
+    const host = createHost();
+    const adapter = createIframeAdapter(host, { targetOrigin: "https://shell.example.com" });
+    const seen: BridgeEnvelope[] = [];
+    expect(() =>
+      adapter.subscribe((e) => seen.push(e), {
+        signal: { aborted: false } as unknown as AbortSignal,
+      }),
+    ).toThrow(TypeError);
+    adapter.dispatchTestMessage(
+      { kind: "event", event: "test", timestamp: Date.now() },
+      { origin: "https://shell.example.com" },
+    );
+    expect(seen).toHaveLength(0);
+    expect(() => adapter.dispose()).not.toThrow();
+  });
+
   test("ready after dispose throws", async () => {
     const host = createHost();
     const adapter = createIframeAdapter(host, { targetOrigin: "https://shell.example.com" });

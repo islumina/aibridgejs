@@ -42,23 +42,20 @@ export function createMockAdapter(): MockAdapter {
 
     subscribe(listener, options) {
       if (disposed) return () => {};
-      subscribers.add(listener);
-
       const signal = options?.signal;
+      if (signal?.aborted) return () => {};
+
       const unsubscribe = (): void => {
         subscribers.delete(listener);
         subCleanups.delete(unsubscribe);
         signal?.removeEventListener("abort", unsubscribe);
       };
-      subCleanups.add(unsubscribe);
 
-      if (signal) {
-        if (signal.aborted) {
-          unsubscribe();
-        } else {
-          signal.addEventListener("abort", unsubscribe, { once: true });
-        }
+      if (signal !== undefined) {
+        signal.addEventListener("abort", unsubscribe, { once: true });
       }
+      subscribers.add(listener);
+      subCleanups.add(unsubscribe);
 
       return unsubscribe;
     },

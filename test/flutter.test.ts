@@ -372,4 +372,18 @@ describe("aibridgejs flutter adapter", () => {
     await expect(bridge.call("ping")).resolves.toBe("pong");
     bridge.dispose();
   });
+
+  test("subscribe with malformed signal throws without leaking subscriber or breaking dispose", () => {
+    const host = createHost({ callHandler: vi.fn() });
+    const adapter = createFlutterAdapter(host, { waitForReadyEvent: false });
+    const seen: unknown[] = [];
+    expect(() =>
+      adapter.subscribe((e) => seen.push(e), {
+        signal: { aborted: false } as unknown as AbortSignal,
+      }),
+    ).toThrow(TypeError);
+    adapter.receive({ kind: "event", event: "test", timestamp: Date.now() });
+    expect(seen).toHaveLength(0);
+    expect(() => adapter.dispose()).not.toThrow();
+  });
 });
