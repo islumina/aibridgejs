@@ -146,13 +146,12 @@ export function createFlutterAdapter(
     subscribe(listener, opts) {
       if (disposed) return () => {};
       const signal = opts?.signal;
-      if (signal?.aborted) return () => {};
-
       const unsubscribe = (): void => {
         subscribers.delete(listener);
         subCleanups.delete(unsubscribe);
         signal?.removeEventListener("abort", unsubscribe);
       };
+      if (signal?.aborted) return unsubscribe;
 
       if (signal !== undefined) {
         signal.addEventListener("abort", unsubscribe, { once: true });
