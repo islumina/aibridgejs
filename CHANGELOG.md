@@ -2,7 +2,7 @@
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
-## [Unreleased]
+## [0.7.0] - 2026-12-10
 
 ### Breaking
 
