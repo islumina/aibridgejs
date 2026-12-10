@@ -1968,4 +1968,18 @@ describe("0.6.0: argument validation", () => {
     expect(spy).not.toHaveBeenCalled();
     bridge.dispose();
   });
+
+  test("call() and emit() do not leak an inflight entry or post when a malformed signal throws on addEventListener", async () => {
+    const adapter = createMockAdapter();
+    const postSpy = vi.spyOn(adapter, "post");
+    const bridge = createBridge({ adapter });
+    const badSignal = { aborted: false } as unknown as AbortSignal;
+
+    await expect(bridge.call("m", undefined, { signal: badSignal })).rejects.toThrow(TypeError);
+    await expect(bridge.emit("e", undefined, { signal: badSignal })).rejects.toThrow(TypeError);
+
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(() => bridge.reset()).not.toThrow();
+    expect(() => bridge.dispose()).not.toThrow();
+  });
 });

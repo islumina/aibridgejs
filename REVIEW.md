@@ -1,6 +1,6 @@
 # aibridgejs Review
 
-Current review state after the 2026-09-29 ai*js 0.6.0 pass. Fixed historical findings are summarised; only still-relevant risks remain expanded.
+Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical findings are summarised; only still-relevant risks remain expanded.
 
 ## Current Known Issues / Backlog
 
@@ -13,10 +13,11 @@ Current review state after the 2026-09-29 ai*js 0.6.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
-- Enabled `minify: true` in `tsup.config.ts` (matching `aiecsjs`); measured gzip closures are now `index` 2,411 / 3,500 B, `mock` 1,125 / 1,600 B, `iframe` 1,474 / 2,200 B, `flutter` 1,502 / 2,100 B, and `detect` 2,804 / 4,500 B (budgets unchanged).
-- `bridge.on()` attaches `signal.addEventListener` before adding the listener entry to `events`, so a malformed `signal` never leaks a listener.
-- The iframe adapter now derives the expected source from the post target when optional configuration supplies `expectedSource: undefined`. Explicit `null` still disables the source check.
-- Envelope `kind` / response `id` re-read (Unreleased, P3): the bridge reads both once inside a guard after `isValidEnvelope()`, so a getter that throws on a later read no longer escapes the mock/Flutter `receive()` dispatch loop.
+- `bridge.call()` and `bridge.emit()` attach `signal.addEventListener` before adding the operation to `inflight` or starting its timer, so a malformed `signal` rejects without leaking an `inflight` entry into `reset()`/`dispose()`.
+- Enabled `minify: true` in `tsup.config.ts` (0.7.0, matching `aiecsjs`); measured gzip closures are `index` 2,411 / 3,500 B, `mock` 1,125 / 1,600 B, `iframe` 1,474 / 2,200 B, `flutter` 1,502 / 2,100 B, and `detect` 2,804 / 4,500 B (budgets unchanged).
+- `bridge.on()` attaches `signal.addEventListener` before adding the listener entry to `events`, so a malformed `signal` never leaks a listener (0.7.0).
+- The iframe adapter derives the expected source from the post target when optional configuration supplies `expectedSource: undefined`. Explicit `null` still disables the source check (0.7.0).
+- Envelope `kind` / response `id` re-read (0.7.0, P3): the bridge reads both once inside a guard after `isValidEnvelope()`, so a getter that throws on a later read no longer escapes the mock/Flutter `receive()` dispatch loop.
 - `call()` deadline covers readiness (0.6.0, P1): `timeoutMs`, including the 10 s default, is armed at `call()` entry and bounds the readiness wait, `adapter.post()` and the response wait; a never-ready adapter now rejects with `BridgeTimeoutError`.
 - `reset()` listener survival (0.6.0, P2): code now matches the documented contract — `on()` listeners and the adapter subscription survive `reset()`; only `dispose()` removes them. README, README_ZHTW, STABILITY, JSDoc and llms-full agree.
 - Reclaimable `emit()` (0.6.0, P3): every in-flight `call()`/`emit()` lives in one registry that `reset()` (`BridgeResetError`) and `dispose()` (`BridgeDisposedError`) settle; a late `adapter.post()` settlement is ignored.

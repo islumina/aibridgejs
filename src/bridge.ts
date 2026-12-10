@@ -312,8 +312,10 @@ export function createBridge(options: BridgeOptions): Bridge {
       };
       const onAbort = (): void => entry.reject(signal?.reason);
 
+      if (signal !== undefined) {
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
       inflight.add(entry);
-      signal?.addEventListener("abort", onAbort, { once: true });
       if (delay !== undefined) {
         timer = setTimeout(() => entry.reject(new BridgeTimeoutError(timeoutMessage)), delay);
       }

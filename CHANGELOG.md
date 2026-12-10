@@ -2,6 +2,10 @@
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
+## [Unreleased]
+
+- Fixed: `bridge.call()` and `bridge.emit()` now attach `signal.addEventListener` before registering the pending operation in `inflight` or arming its timer, so a malformed `signal` rejects cleanly without leaking an `inflight` entry that would throw during a subsequent `reset()` or `dispose()`.
+
 ## [0.7.0] - 2026-12-10
 
 ### Breaking
