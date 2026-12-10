@@ -62,7 +62,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | Subpath | Use | Notes |
 | --- | --- | --- |
 | `aibridgejs/mock` | Tests and local simulations | In-memory loopback; not for production traffic. |
-| `aibridgejs/iframe` | `postMessage` bridges | Requires exact `targetOrigin`; `"*"` is rejected. Optional `expectedSource` adds source checking. |
+| `aibridgejs/iframe` | `postMessage` bridges | Requires exact `targetOrigin`; `"*"` is rejected. `expectedSource` defaults to `postTarget` (or inferred host target); `null` opts out. |
 | `aibridgejs/flutter` | Flutter InAppWebView | Uses `window.flutter_inappwebview.callHandler`; readiness is feature-checked. |
 | `aibridgejs/detect` | Host selection | Chooses flutter/iframe/mock based on host capabilities. |
 
@@ -75,7 +75,7 @@ Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal
 - `timeoutMs <= 0` or `Infinity` disables the timer, `NaN` falls back to the default, and values above 2,147,483,647 are clamped to it. Pair a disabled timer with an `AbortSignal` if the remote side may hang.
 - `reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`; registered `on()` listeners and the adapter subscription are untouched, and only `dispose()` removes them.
 - A rejected `adapter.ready()` is cached: later `ready()`/`call()`/`emit()` reject with the same error until `reset()` starts a new readiness round.
-- iframe security depends on exact origin allowlisting. Pass `expectedSource` whenever same-origin pages share the channel.
+- iframe security depends on exact origin allowlisting and `event.source` matching. `expectedSource` defaults to `postTarget` (or the inferred `host.parent` / `host`, treating `undefined` as omitted); pass `expectedSource: null` explicitly to opt out to origin-only validation, or pass the exact peer `Window` reference whenever same-origin frames share the channel.
 - Flutter readiness failures are adapter-level errors; keep native handler names stable across app releases.
 - Misuse throws `BridgeError` with an `aibridgejs: ` message prefix before any side effect: a missing options object, an adapter or host missing required methods, a non-function listener, or an iframe `targetOrigin` that is not an exact origin.
 - Event-listener throws are isolated and discarded by design — one misbehaving listener cannot abort fan-out to its siblings. Wrap your own handler body in `try/catch` if you need to observe errors.
@@ -107,7 +107,7 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 | --- | --- | --- |
 | `aibridgejs` | Stable | `createBridge`, errors, envelope/adapter/bridge types. |
 | `aibridgejs/mock` | Stable for tests | In-memory adapter with `receive()`. |
-| `aibridgejs/iframe` | Stable | Exact-origin `postMessage` adapter; wildcard origin rejected. |
+| `aibridgejs/iframe` | Stable | Exact-origin `postMessage` adapter; wildcard origin rejected; `expectedSource` defaults to `postTarget` (`null` opts out). |
 | `aibridgejs/flutter` | Stable | Flutter InAppWebView adapter and host types. |
 | `aibridgejs/detect` | Stable | Capability-based adapter selection helper. |
 
@@ -132,7 +132,7 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 
 - Payload schema validation is caller-owned.
 - Binary envelopes and streaming RPC are not implemented.
-- iframe security depends on exact `targetOrigin` and, when possible, explicit `expectedSource`.
+- iframe security depends on exact `targetOrigin` and `event.source` matching: `expectedSource` defaults to the provided or inferred `postTarget` (treating `undefined` as omitted), and passing `expectedSource: null` explicitly opts out to origin-only validation.
 - `timeoutMs <= 0` disables call timeout and should be paired with an external abort path.
 
 ---
@@ -147,6 +147,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 
 - Fixed: `bridge.call()` and `bridge.emit()` now attach `signal.addEventListener` before registering the pending operation in `inflight` or arming its timer, so a malformed `signal` rejects cleanly without leaking an `inflight` entry that would throw during a subsequent `reset()` or `dispose()`.
 - Fixed: `subscribe()` on the `iframe`, `flutter`, and `mock` adapters now attaches `signal.addEventListener` before registering the subscriber or cleanup callback, so a malformed `signal` never leaks a subscriber or throws during `adapter.dispose()`.
+- Docs: clarified `createIframeAdapter()`'s `expectedSource` default derivation from `postTarget` (and `expectedSource: null` opt-out) across `README.md`, `README_ZHTW.md`, and `STABILITY.md`.
 
 ## [0.7.0] - 2026-12-10
 

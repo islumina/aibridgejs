@@ -8,7 +8,7 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 | --- | --- | --- |
 | `aibridgejs` | Stable | `createBridge`, errors, envelope/adapter/bridge types. |
 | `aibridgejs/mock` | Stable for tests | In-memory adapter with `receive()`. |
-| `aibridgejs/iframe` | Stable | Exact-origin `postMessage` adapter; wildcard origin rejected. |
+| `aibridgejs/iframe` | Stable | Exact-origin `postMessage` adapter; wildcard origin rejected; `expectedSource` defaults to `postTarget` (`null` opts out). |
 | `aibridgejs/flutter` | Stable | Flutter InAppWebView adapter and host types. |
 | `aibridgejs/detect` | Stable | Capability-based adapter selection helper. |
 
@@ -33,5 +33,5 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 
 - Payload schema validation is caller-owned.
 - Binary envelopes and streaming RPC are not implemented.
-- iframe security depends on exact `targetOrigin` and, when possible, explicit `expectedSource`.
+- iframe security depends on exact `targetOrigin` and `event.source` matching: `expectedSource` defaults to the provided or inferred `postTarget` (treating `undefined` as omitted), and passing `expectedSource: null` explicitly opts out to origin-only validation.
 - `timeoutMs <= 0` disables call timeout and should be paired with an external abort path.

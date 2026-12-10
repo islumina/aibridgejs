@@ -6,6 +6,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 
 - Fixed: `bridge.call()` and `bridge.emit()` now attach `signal.addEventListener` before registering the pending operation in `inflight` or arming its timer, so a malformed `signal` rejects cleanly without leaking an `inflight` entry that would throw during a subsequent `reset()` or `dispose()`.
 - Fixed: `subscribe()` on the `iframe`, `flutter`, and `mock` adapters now attaches `signal.addEventListener` before registering the subscriber or cleanup callback, so a malformed `signal` never leaks a subscriber or throws during `adapter.dispose()`.
+- Docs: clarified `createIframeAdapter()`'s `expectedSource` default derivation from `postTarget` (and `expectedSource: null` opt-out) across `README.md`, `README_ZHTW.md`, and `STABILITY.md`.
 
 ## [0.7.0] - 2026-12-10
 

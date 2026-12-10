@@ -50,7 +50,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | Subpath | Use | Notes |
 | --- | --- | --- |
 | `aibridgejs/mock` | Tests and local simulations | In-memory loopback; not for production traffic. |
-| `aibridgejs/iframe` | `postMessage` bridges | Requires exact `targetOrigin`; `"*"` is rejected. Optional `expectedSource` adds source checking. |
+| `aibridgejs/iframe` | `postMessage` bridges | Requires exact `targetOrigin`; `"*"` is rejected. `expectedSource` defaults to `postTarget` (or inferred host target); `null` opts out. |
 | `aibridgejs/flutter` | Flutter InAppWebView | Uses `window.flutter_inappwebview.callHandler`; readiness is feature-checked. |
 | `aibridgejs/detect` | Host selection | Chooses flutter/iframe/mock based on host capabilities. |
 
@@ -63,7 +63,7 @@ Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal
 - `timeoutMs <= 0` or `Infinity` disables the timer, `NaN` falls back to the default, and values above 2,147,483,647 are clamped to it. Pair a disabled timer with an `AbortSignal` if the remote side may hang.
 - `reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`; registered `on()` listeners and the adapter subscription are untouched, and only `dispose()` removes them.
 - A rejected `adapter.ready()` is cached: later `ready()`/`call()`/`emit()` reject with the same error until `reset()` starts a new readiness round.
-- iframe security depends on exact origin allowlisting. Pass `expectedSource` whenever same-origin pages share the channel.
+- iframe security depends on exact origin allowlisting and `event.source` matching. `expectedSource` defaults to `postTarget` (or the inferred `host.parent` / `host`, treating `undefined` as omitted); pass `expectedSource: null` explicitly to opt out to origin-only validation, or pass the exact peer `Window` reference whenever same-origin frames share the channel.
 - Flutter readiness failures are adapter-level errors; keep native handler names stable across app releases.
 - Misuse throws `BridgeError` with an `aibridgejs: ` message prefix before any side effect: a missing options object, an adapter or host missing required methods, a non-function listener, or an iframe `targetOrigin` that is not an exact origin.
 - Event-listener throws are isolated and discarded by design — one misbehaving listener cannot abort fan-out to its siblings. Wrap your own handler body in `try/catch` if you need to observe errors.
