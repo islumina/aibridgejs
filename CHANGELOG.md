@@ -13,6 +13,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 
 - Fixed: the bridge's inbound dispatch now reads an envelope's `kind`, and a response's `id`, exactly once inside a guard after validation, so an in-process envelope whose getter passes `isValidEnvelope()` and throws on a later read is dropped instead of escaping from the mock or Flutter adapter's `receive()` into its dispatch loop. The 0.6.0 envelope-getter fix covered validation and the response/event field reads but not these two re-reads.
 - Fixed: `bridge.on()` now attaches `signal.addEventListener` before adding the listener to the internal event set, so a malformed `signal` whose `addEventListener` throws never leaks a registered listener.
+- Changed: enabled `minify: true` in `tsup.config.ts` (matching `aiecsjs`); measured gzip closures dropped to `index` 2,411 / 3,500 B, `mock` 1,125 / 1,600 B, `iframe` 1,474 / 2,200 B, `flutter` 1,502 / 2,100 B, and `detect` 2,804 / 4,500 B.
 
 ## [0.6.0] - 2026-09-29
 

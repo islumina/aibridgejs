@@ -13,6 +13,7 @@ Current review state after the 2026-09-29 ai*js 0.6.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
+- Enabled `minify: true` in `tsup.config.ts` (matching `aiecsjs`); measured gzip closures are now `index` 2,411 / 3,500 B, `mock` 1,125 / 1,600 B, `iframe` 1,474 / 2,200 B, `flutter` 1,502 / 2,100 B, and `detect` 2,804 / 4,500 B (budgets unchanged).
 - `bridge.on()` attaches `signal.addEventListener` before adding the listener entry to `events`, so a malformed `signal` never leaks a listener.
 - The iframe adapter now derives the expected source from the post target when optional configuration supplies `expectedSource: undefined`. Explicit `null` still disables the source check.
 - Envelope `kind` / response `id` re-read (Unreleased, P3): the bridge reads both once inside a guard after `isValidEnvelope()`, so a getter that throws on a later read no longer escapes the mock/Flutter `receive()` dispatch loop.

@@ -18,10 +18,9 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 
-// Bundles ship unminified (tsup minify is off); gzip does the work, matching
-// aifsmjs. These budgets are measured against the gzipped, unminified output —
-// the bytes consumers actually transfer over the wire — so an unminified build
-// keeps debuggable stack traces in dist without inflating the shipped size.
+// Bundles ship minified (tsup minify: true, with sourcemaps), matching the
+// other multi-subpath ai*js packages. Budgets remain at their calibrated
+// ceiling and measure gzipped transitive closure sizes (entry + shared chunks).
 // wave 2026-06-10 recalibration: budgets are CLOSURE sizes now (entry +
 // shared chunks), not inlined entry sizes — the adapter entries each pull the
 // shared core chunk, so their closures exceed the old inlined numbers while
