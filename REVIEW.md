@@ -13,6 +13,7 @@ Current review state after the 2026-09-29 ai*js 0.6.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
+- `bridge.on()` attaches `signal.addEventListener` before adding the listener entry to `events`, so a malformed `signal` never leaks a listener.
 - The iframe adapter now derives the expected source from the post target when optional configuration supplies `expectedSource: undefined`. Explicit `null` still disables the source check.
 - Envelope `kind` / response `id` re-read (Unreleased, P3): the bridge reads both once inside a guard after `isValidEnvelope()`, so a getter that throws on a later read no longer escapes the mock/Flutter `receive()` dispatch loop.
 - `call()` deadline covers readiness (0.6.0, P1): `timeoutMs`, including the 10 s default, is armed at `call()` entry and bounds the readiness wait, `adapter.post()` and the response wait; a never-ready adapter now rejects with `BridgeTimeoutError`.

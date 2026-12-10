@@ -378,12 +378,6 @@ export function createBridge(options: BridgeOptions): Bridge {
     throwIfDisposed();
     if (typeof listener !== "function") invalid("listener", "a function");
 
-    let set = events.get(event);
-    if (!set) {
-      set = new Set();
-      events.set(event, set);
-    }
-
     const signal = opts?.signal;
     const once = opts?.once === true;
 
@@ -408,15 +402,21 @@ export function createBridge(options: BridgeOptions): Bridge {
       : (listener as BridgeListener<unknown>);
 
     entry = { fn: wrapped, unsubscribe, removed: false };
-    set.add(entry);
 
     if (signal) {
       if (signal.aborted) {
-        unsubscribe();
-      } else {
-        signal.addEventListener("abort", unsubscribe, { once: true });
+        entry.removed = true;
+        return unsubscribe;
       }
+      signal.addEventListener("abort", unsubscribe, { once: true });
     }
+
+    let set = events.get(event);
+    if (!set) {
+      set = new Set();
+      events.set(event, set);
+    }
+    set.add(entry);
 
     return unsubscribe;
   }

@@ -1956,4 +1956,16 @@ describe("0.6.0: argument validation", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     bridge.dispose();
   });
+
+  test("on() does not leak a listener when a malformed signal throws on addEventListener", () => {
+    const adapter = createMockAdapter();
+    const bridge = createBridge({ adapter });
+    const spy = vi.fn();
+    expect(() =>
+      bridge.on("e", spy, { signal: { aborted: false } as unknown as AbortSignal }),
+    ).toThrow(TypeError);
+    adapter.receive(evt("e"));
+    expect(spy).not.toHaveBeenCalled();
+    bridge.dispose();
+  });
 });
