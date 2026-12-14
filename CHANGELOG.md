@@ -9,6 +9,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 - Fixed: a synchronous `reset()` inside `adapter.ready()` no longer restores the cancelled round over the next readiness attempt.
 - Fixed: `ready({ signal })` rejects with the caller’s abort reason when the adapter aborts that signal synchronously during startup.
 - Docs: clarified when reset and disposal abort a pending adapter readiness signal.
+- Docs: specified that omitted and `NaN` call deadlines inherit the timeout configured on the bridge.
 
 ## [0.7.1] - 2026-12-10
 

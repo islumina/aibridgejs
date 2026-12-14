@@ -13,6 +13,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
+- BR-06: the public docs now distinguish the bridge-wide 10 s default from the per-call fallback to the configured bridge timeout.
 - BR-05: the stable contract, both guides and adapter JSDoc now distinguish pending readiness signals from settled ones.
 - BR-04: a caller aborted inside `adapter.ready()` receives its own abort reason. Other waiters can still observe the shared round’s result.
 - BR-03: when an adapter resets the bridge during startup, the original waiter observes its reset and the replacement round retains its own cached result.

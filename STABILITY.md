@@ -15,9 +15,9 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 ## Behavioral Contract
 
 - `call()` creates a request envelope, waits for readiness, posts through the adapter, and resolves/rejects from matching response envelopes.
-- `call()` accepts `signal` and `timeoutMs`. `timeoutMs` (default 10 s) is measured from `call()` entry and covers the readiness wait, `adapter.post()` and the response wait. Timeout creates `BridgeTimeoutError`, reset creates `BridgeResetError`, dispose creates `BridgeDisposedError`, and a `signal` abort rejects with its reason; whichever settles first wins.
+- `call()` accepts `signal` and `timeoutMs`. `timeoutMs` is measured from `call()` entry and covers the readiness wait, `adapter.post()` and the response wait. Timeout creates `BridgeTimeoutError`, reset creates `BridgeResetError`, dispose creates `BridgeDisposedError`, and a `signal` abort rejects with its reason; whichever settles first wins.
 - `emit()` waits for readiness and adapter `post()`; it accepts optional per-call `signal` and `timeoutMs` (a `timeoutMs` deadline is measured from `emit()` entry). Without them an emit is unbounded but reclaimable: `reset()` rejects it with `BridgeResetError` and `dispose()` with `BridgeDisposedError`.
-- `timeoutMs` (on `createBridge`, `call()` and `emit()`): `undefined` or `NaN` takes the default (10 s for calls, no timer for emits); `<= 0` or `Infinity` arms no timer; finite values above 2,147,483,647 are clamped to it.
+- `timeoutMs` set to `undefined` or `NaN` uses 10 s in `createBridge()`, the bridge's configured timeout in `call()`, and no timer in `emit()`. Non-positive values and `Infinity` disable the timer. Finite values above 2,147,483,647 are clamped to it.
 - `call()`s and `emit()`s made before readiness post in the order they were made, whatever options they pass.
 - `on()` supports `signal` and `once`; listener identity is managed by the bridge.
 - Inbound event fan-out follows the ai*js re-entrancy rule for pure fan-out emitters: dispatch is synchronous and depth-first, so a nested dispatch from inside a listener runs to completion before the outer dispatch resumes; the outer dispatch keeps iterating its pre-taken snapshot and skips listeners removed meanwhile; `once` listeners go inert before their first invocation; nested dispatch is never rejected or queued.

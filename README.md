@@ -38,7 +38,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 - `createBridge({ adapter, timeoutMs? })` creates a bridge around one adapter.
 - `bridge.ready({ signal }?)` waits for adapter readiness.
-- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` sends a request and resolves with the remote response payload. `timeoutMs` (default 10 s) is measured from `call()` entry and covers the readiness wait, `adapter.post()` and the response wait.
+- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` sends a request and resolves with the remote response payload. The deadline defaults to the bridge's `timeoutMs` (10 s unless configured), starts at `call()` entry and covers the readiness wait, `adapter.post()` and the response wait.
 - `bridge.emit(event, payload?, { signal, timeoutMs }?)` sends a fire-and-forget event after readiness; the optional `signal` / `timeoutMs` cancel or time-bound a single emit.
 - `bridge.on<T>(event, listener, { signal, once }?)` subscribes to inbound events; `listener` must be a function.
 - `bridge.platform()` returns `"iframe"`, `"flutter"`, `"mock"`, or `"unknown"`.

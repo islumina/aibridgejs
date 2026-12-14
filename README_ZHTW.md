@@ -38,7 +38,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 - `createBridge({ adapter, timeoutMs? })` 用單一 adapter 建立 bridge。
 - `bridge.ready({ signal }?)` 等待 adapter ready。
-- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` 發送 request 並解析 remote response payload。`timeoutMs`（預設 10 秒）從進入 `call()` 時開始計算，涵蓋等待 ready、`adapter.post()` 與等待 response 的時間。
+- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` 發送 request 並解析 remote response payload。時限預設沿用 bridge 的 `timeoutMs`（未設定時為 10 秒），從進入 `call()` 時開始計算，涵蓋等待 ready、`adapter.post()` 與等待 response 的時間。
 - `bridge.emit(event, payload?, { signal, timeoutMs }?)` 在 ready 後送出 fire-and-forget event；選用的 `signal` / `timeoutMs` 可取消或限制單次 emit 的時間。
 - `bridge.on<T>(event, listener, { signal, once }?)` 訂閱 inbound event；`listener` 必須是函式。
 - `bridge.platform()` 回傳 `"iframe"`、`"flutter"`、`"mock"` 或 `"unknown"`。
