@@ -75,13 +75,10 @@ export interface EmitOptions {
    * Per-call deadline for the readiness wait + adapter `post()`, in ms,
    * measured from `emit()` entry.
    *
-   * Unlike {@link CallOptions.timeoutMs}, this is opt-in only: when omitted
-   * `emit()` arms NO timer. It is then unbounded but reclaimable: it waits for
-   * readiness and `post()` with no time bound, and only `reset()`
-   * (`BridgeResetError`) or `dispose()` (`BridgeDisposedError`) settle it
-   * early. A positive value rejects with `BridgeTimeoutError` once elapsed; a
-   * non-positive value (`<= 0`) explicitly disables the timer — pair it with
-   * `signal` if the adapter may hang.
+   * A positive finite value arms a timer (at most 2,147,483,647 ms) that
+   * rejects the emit with `BridgeTimeoutError`. An omitted deadline, `NaN`,
+   * a non-positive value or `Infinity` leaves it untimed. The caller's
+   * `signal`, `reset()` and `dispose()` can still cancel an untimed emit.
    */
   timeoutMs?: number;
   /**
