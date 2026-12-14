@@ -454,10 +454,11 @@ export function createBridge(options: BridgeOptions): Bridge {
     disposed = true;
     rejectInflight(new BridgeDisposedError());
     endRound(new BridgeDisposedError());
-    const allEntries: ListenerEntry[] = [];
-    for (const set of events.values()) allEntries.push(...set);
+    const listenerSets = Array.from(events.values());
     events.clear();
-    for (const entry of allEntries) entry.unsubscribe();
+    for (const set of listenerSets) {
+      for (const entry of set) entry.unsubscribe();
+    }
     unsubscribeAdapter();
     adapter.dispose();
   }

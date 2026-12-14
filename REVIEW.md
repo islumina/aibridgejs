@@ -13,6 +13,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
+- BR-01: `dispose()` walks the saved listener sets in registration order. A large listener set can no longer interrupt teardown with a stack overflow.
 - `subscribe()` on the `iframe`, `flutter`, and `mock` adapters attaches `signal.addEventListener` before adding to `subscribers`/`subCleanups`, so a malformed `signal` never leaks a subscriber or breaks `adapter.dispose()`.
 - `bridge.call()` and `bridge.emit()` attach `signal.addEventListener` before adding the operation to `inflight` or starting its timer, so a malformed `signal` rejects without leaking an `inflight` entry into `reset()`/`dispose()`.
 - Enabled `minify: true` in `tsup.config.ts` (0.7.0, matching `aiecsjs`); measured gzip closures are `index` 2,411 / 3,500 B, `mock` 1,125 / 1,600 B, `iframe` 1,474 / 2,200 B, `flutter` 1,502 / 2,100 B, and `detect` 2,804 / 4,500 B (budgets unchanged).

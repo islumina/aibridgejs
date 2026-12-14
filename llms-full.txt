@@ -143,6 +143,10 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
+## [Unreleased]
+
+- Fixed: `dispose()` now releases the adapter and its subscriptions even when one event has more listeners than the engine permits as function arguments.
+
 ## [0.7.1] - 2026-12-10
 
 - Fixed: `bridge.call()` and `bridge.emit()` now attach `signal.addEventListener` before registering the pending operation in `inflight` or arming its timer, so a malformed `signal` rejects cleanly without leaking an `inflight` entry that would throw during a subsequent `reset()` or `dispose()`.
