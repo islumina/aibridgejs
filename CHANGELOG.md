@@ -11,6 +11,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 - Docs: clarified when reset and disposal abort a pending adapter readiness signal.
 - Docs: specified that omitted and `NaN` call deadlines inherit the timeout configured on the bridge.
 - Docs: corrected the emit deadline JSDoc for disabled timers and caller cancellation.
+- Docs: fixed guide links in the npm package and adapter JSDoc.
 
 ## [0.7.1] - 2026-12-10
 

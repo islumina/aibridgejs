@@ -13,6 +13,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
+- BR-08: both published READMEs, the short LLM index and all four adapter factories now point to the repository copies of the guides omitted from npm.
 - BR-07: the emit deadline JSDoc covers `Infinity` and aborting an untimed emit with its own signal.
 - BR-06: the public docs now distinguish the bridge-wide 10 s default from the per-call fallback to the configured bridge timeout.
 - BR-05: the stable contract, both guides and adapter JSDoc now distinguish pending readiness signals from settled ones.

@@ -31,7 +31,7 @@ interface DetectHost {
  *
  * Pure-web safety: `pure-web safe (auto-fallback)` — falls back to mock when no shell is detected.
  *
- * See [STABILITY.md](../STABILITY.md) for the full per-subpath safety table.
+ * See the [stability contract](https://github.com/islumina/aibridgejs/blob/main/STABILITY.md).
  */
 export function detectBridgeAdapter(host: DetectHost, options: DetectOptions = {}): BridgeAdapter {
   if (!isObject(options)) invalid("options", "an object");

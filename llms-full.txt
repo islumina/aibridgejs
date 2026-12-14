@@ -85,9 +85,9 @@ Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal
 
 - Short index: [`llms.txt`](llms.txt)
 - Full generated context: [`llms-full.txt`](llms-full.txt)
-- Stability contract: [`STABILITY.md`](STABILITY.md)
-- Current review backlog: [`REVIEW.md`](REVIEW.md)
-- Release history: [`CHANGELOG.md`](CHANGELOG.md)
+- Stability contract: [`STABILITY.md`](https://github.com/islumina/aibridgejs/blob/main/STABILITY.md)
+- Current review backlog: [`REVIEW.md`](https://github.com/islumina/aibridgejs/blob/main/REVIEW.md)
+- Release history: [`CHANGELOG.md`](https://github.com/islumina/aibridgejs/blob/main/CHANGELOG.md)
 
 ## License
 
@@ -152,6 +152,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 - Docs: clarified when reset and disposal abort a pending adapter readiness signal.
 - Docs: specified that omitted and `NaN` call deadlines inherit the timeout configured on the bridge.
 - Docs: corrected the emit deadline JSDoc for disabled timers and caller cancellation.
+- Docs: fixed guide links in the npm package and adapter JSDoc.
 
 ## [0.7.1] - 2026-12-10
 
