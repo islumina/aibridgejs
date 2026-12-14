@@ -1,6 +1,6 @@
 # aibridgejs Review
 
-Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical findings are summarised; only still-relevant risks remain expanded.
+Current review state after the 0.7.x patch review. Fixed historical findings are summarised; only still-relevant risks remain expanded.
 
 ## Current Known Issues / Backlog
 
@@ -10,6 +10,13 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical fin
 | P3 | Disabled timeout | Documented | `timeoutMs <= 0` can leave a call pending indefinitely unless paired with `AbortSignal` (`reset()`/`dispose()` still reclaim it). |
 | P3 | Payload shape | Documented | Payloads are JSON-safe by convention, not runtime schema-validated. |
 | P3 | iframe source fallback | Documented | When no `postTarget`/`expectedSource` can be inferred, origin-only validation applies. |
+| P2 | BR-09 · Cancelled sends on a pending readiness promise | Deferred | A timed-out or aborted send keeps its promise reaction and payload until the round releases them. Replacing promise chaining with a removable queue needs a decision on ordering relative to external waiters. |
+| P2 | BR-10 · Cancelled Flutter readiness waiters | Deferred | Until native readiness settles, its shared promise retains reactions for aborted waiters. A removable waiter list needs to preserve completion order relative to direct callers of `ready()`. |
+| P2 | BR-11 · Re-entering `ready()` inside `adapter.ready()` | Deferred | A synchronous nested call can start a second readiness attempt. Sharing the first promise could make an adapter that awaits its nested call wait on itself. |
+| P2 | BR-12 · Sending inside `adapter.ready()` | Deferred | A nested send can post ahead of the initiating send. Enforcing FIFO here would reverse the observable order of adapter posts. |
+| P3 | BR-13 · Direct adapter subscriber removal during dispatch | Deferred | The current adapter snapshot still invokes a sibling after disposal or removal during delivery. Skipping it would change the callback sequence for direct subscribers. |
+| P3 | BR-14 · Flutter detection with a non-callable handler | Deferred | A truthy non-function `callHandler` selects Flutter. Requiring a function would select a different platform and could expose an iframe construction error. |
+| P3 | BR-15 · Unserialisable iframe origin in a misuse diagnostic | Deferred | A bigint or cyclic `targetOrigin` throws `TypeError` during error formatting. Reporting `BridgeError` for these values would change the thrown class. |
 
 ## Fixed Summary
 
