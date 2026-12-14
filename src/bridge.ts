@@ -235,11 +235,12 @@ export function createBridge(options: BridgeOptions): Bridge {
       return Promise.reject(userSignal.reason);
     }
 
-    if (!readyPromise) {
+    let shared = readyPromise;
+    if (!shared) {
       const controller = new AbortController();
       const { signal } = controller;
       round = controller;
-      readyPromise = new Promise<void>((resolve, reject) => {
+      shared = new Promise<void>((resolve, reject) => {
         // Settles on the first of: adapter.ready() resolving or rejecting,
         // or this round's signal aborting (reset / dispose). Detaches the
         // abort listener on every path, and only clears `round` while it
@@ -257,10 +258,13 @@ export function createBridge(options: BridgeOptions): Bridge {
           (err: unknown) => settle(() => reject(err)),
         );
       });
+      // reset() can start a replacement round synchronously inside adapter.ready().
+      // The original caller still observes this round's rejection.
+      if (!signal.aborted) readyPromise = shared;
     }
 
     if (!userSignal) {
-      return readyPromise;
+      return shared;
     }
 
     return new Promise<void>((resolve, reject) => {
@@ -270,7 +274,7 @@ export function createBridge(options: BridgeOptions): Bridge {
       };
       userSignal.addEventListener("abort", onUserAbort, { once: true });
 
-      readyPromise!.then(
+      shared.then(
         () => {
           userSignal.removeEventListener("abort", onUserAbort);
           resolve();
