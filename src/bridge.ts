@@ -266,6 +266,11 @@ export function createBridge(options: BridgeOptions): Bridge {
     if (!userSignal) {
       return shared;
     }
+    // The adapter may have aborted the caller during synchronous startup.
+    if (userSignal.aborted) {
+      shared.catch(() => {});
+      return Promise.reject(userSignal.reason);
+    }
 
     return new Promise<void>((resolve, reject) => {
       const onUserAbort = (): void => {
