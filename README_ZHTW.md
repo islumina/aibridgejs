@@ -54,7 +54,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | `aibridgejs/flutter` | Flutter InAppWebView | 使用 `window.flutter_inappwebview.callHandler`；ready 會做 feature check。 |
 | `aibridgejs/detect` | host selection | 依 host capability 選 flutter / iframe / mock。 |
 
-自訂 adapter 需實作 `ready`、`post`、`subscribe`、`dispose`。傳給 `ready()` 的 signal 以每一輪 readiness 為單位；`reset()` 會以 `BridgeResetError`、`dispose()` 會以 `BridgeDisposedError` 中止它，adapter 必須在 abort 時移除自己的 listener。
+自訂 adapter 需實作 `ready`、`post`、`subscribe`、`dispose`。每輪 readiness 都有自己的 signal。只有在該輪尚未完成時，`reset()` 才會以 `BridgeResetError`、`dispose()` 才會以 `BridgeDisposedError` 中止它。該輪完成、失敗或中止時，adapter 都必須移除等待 readiness 的 listener。
 
 ## 注意事項
 

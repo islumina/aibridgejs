@@ -66,7 +66,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | `aibridgejs/flutter` | Flutter InAppWebView | Uses `window.flutter_inappwebview.callHandler`; readiness is feature-checked. |
 | `aibridgejs/detect` | Host selection | Chooses flutter/iframe/mock based on host capabilities. |
 
-Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `ready()` is per readiness round; it aborts on `reset()` (reason `BridgeResetError`) and `dispose()` (reason `BridgeDisposedError`); adapters must detach their listeners on abort.
+Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `adapter.ready()` belongs to one readiness round. While the round is pending, `reset()` aborts it with `BridgeResetError` and `dispose()` aborts it with `BridgeDisposedError`. Adapters must release readiness listeners when the round settles or aborts.
 
 ## Sharp Edges
 
@@ -123,7 +123,7 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 - Event-listener throws are isolated and discarded by design — one misbehaving listener cannot abort fan-out to its siblings. Wrap your own handler body in `try/catch` if you need to observe errors.
 - `reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`, cancels the current readiness round, and forgets cached readiness so the next `ready()`/`call()`/`emit()` re-awaits `adapter.ready()`. Registered `on()` listeners and the adapter subscription are untouched; only `dispose()` removes them.
 - A rejected `adapter.ready()` is cached: later `ready()`/`call()`/`emit()` reject with the same error until `reset()` starts a new readiness round.
-- The signal passed to `adapter.ready()` is per readiness round; it aborts on `reset()` (reason `BridgeResetError`) and `dispose()` (reason `BridgeDisposedError`). Adapters must detach their listeners on abort.
+- The signal passed to `adapter.ready()` belongs to one readiness round. A pending round aborts on `reset()` with `BridgeResetError` or on `dispose()` with `BridgeDisposedError`. Adapters must release readiness listeners when the round settles or aborts.
 - `dispose()` is idempotent and permanent: in-flight `call()`s and `emit()`s reject with `BridgeDisposedError` and every listener is removed.
 - After `dispose()`, `ready()`, `platform()`, `on()`, and `reset()` throw `BridgeDisposedError` synchronously; `call()` and `emit()` (both `async` functions) reject with it instead.
 - Argument misuse throws `BridgeError` (message `aibridgejs: <subject> must be <constraint>`) before any side effect: `createBridge()` without an options object or without an adapter exposing `ready`, `post`, `subscribe` and `dispose` functions; `on()` with a non-function listener; `createIframeAdapter()`/`createFlutterAdapter()` with a host lacking `addEventListener`/`removeEventListener`; a non-object options argument to the Flutter factory or `detectBridgeAdapter()`; an iframe `targetOrigin` that is missing, `"*"`, or not an exact origin.
@@ -149,6 +149,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 - Fixed: on the mock, iframe and Flutter adapters, an inactive unsubscribe handle now leaves an active subscription using the same callback intact.
 - Fixed: a synchronous `reset()` inside `adapter.ready()` no longer restores the cancelled round over the next readiness attempt.
 - Fixed: `ready({ signal })` rejects with the caller’s abort reason when the adapter aborts that signal synchronously during startup.
+- Docs: clarified when reset and disposal abort a pending adapter readiness signal.
 
 ## [0.7.1] - 2026-12-10
 

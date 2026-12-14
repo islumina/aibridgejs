@@ -13,6 +13,7 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical fin
 
 ## Fixed Summary
 
+- BR-05: the stable contract, both guides and adapter JSDoc now distinguish pending readiness signals from settled ones.
 - BR-04: a caller aborted inside `adapter.ready()` receives its own abort reason. Other waiters can still observe the shared round’s result.
 - BR-03: when an adapter resets the bridge during startup, the original waiter observes its reset and the replacement round retains its own cached result.
 - BR-02: inactive adapter unsubscribe handles are inert, including handles returned for pre-aborted signals and handles invoked again after resubscribing.

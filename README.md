@@ -54,7 +54,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | `aibridgejs/flutter` | Flutter InAppWebView | Uses `window.flutter_inappwebview.callHandler`; readiness is feature-checked. |
 | `aibridgejs/detect` | Host selection | Chooses flutter/iframe/mock based on host capabilities. |
 
-Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `ready()` is per readiness round; it aborts on `reset()` (reason `BridgeResetError`) and `dispose()` (reason `BridgeDisposedError`); adapters must detach their listeners on abort.
+Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `adapter.ready()` belongs to one readiness round. While the round is pending, `reset()` aborts it with `BridgeResetError` and `dispose()` aborts it with `BridgeDisposedError`. Adapters must release readiness listeners when the round settles or aborts.
 
 ## Sharp Edges
 

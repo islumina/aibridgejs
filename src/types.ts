@@ -42,9 +42,9 @@ export interface BridgeAdapter {
   /**
    * Resolve once the transport can carry messages.
    *
-   * The signal passed to `ready()` is per readiness round; it aborts on
-   * `reset()` (reason `BridgeResetError`) and `dispose()` (reason
-   * `BridgeDisposedError`). Adapters must detach their listeners on abort.
+   * Each readiness round has its own signal. While the round is pending,
+   * `reset()` aborts it with `BridgeResetError` and `dispose()` aborts it
+   * with `BridgeDisposedError`. Release readiness listeners on settlement or abort.
    */
   ready(signal?: AbortSignal): Promise<void>;
   post(message: BridgeEnvelope): Promise<void>;

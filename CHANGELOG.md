@@ -8,6 +8,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 - Fixed: on the mock, iframe and Flutter adapters, an inactive unsubscribe handle now leaves an active subscription using the same callback intact.
 - Fixed: a synchronous `reset()` inside `adapter.ready()` no longer restores the cancelled round over the next readiness attempt.
 - Fixed: `ready({ signal })` rejects with the caller’s abort reason when the adapter aborts that signal synchronously during startup.
+- Docs: clarified when reset and disposal abort a pending adapter readiness signal.
 
 ## [0.7.1] - 2026-12-10
 
