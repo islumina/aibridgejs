@@ -44,8 +44,8 @@ export function createMockAdapter(): MockAdapter {
       if (disposed) return () => {};
       const signal = options?.signal;
       const unsubscribe = (): void => {
+        if (!subCleanups.delete(unsubscribe)) return;
         subscribers.delete(listener);
-        subCleanups.delete(unsubscribe);
         signal?.removeEventListener("abort", unsubscribe);
       };
       if (signal?.aborted) return unsubscribe;

@@ -5,6 +5,7 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 ## [Unreleased]
 
 - Fixed: `dispose()` now releases the adapter and its subscriptions even when one event has more listeners than the engine permits as function arguments.
+- Fixed: on the mock, iframe and Flutter adapters, an inactive unsubscribe handle now leaves an active subscription using the same callback intact.
 
 ## [0.7.1] - 2026-12-10
 
