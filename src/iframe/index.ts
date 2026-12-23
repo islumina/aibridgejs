@@ -52,7 +52,7 @@ function inferPostTarget(host: IframeHost): IframePostTarget | null {
  *
  * Pure-web safety: `pure-web safe` — pure postMessage API; requires exact targetOrigin (wildcard rejected).
  *
- * See [STABILITY.md](../STABILITY.md) for the full per-subpath safety table.
+ * See the [stability contract](https://github.com/islumina/aibridgejs/blob/main/STABILITY.md).
  *
  * **Security baseline — origin allowlisting:**
  * Every inbound message is checked against `targetOrigin`; messages from any
@@ -147,8 +147,8 @@ export function createIframeAdapter(
       if (disposed) return () => {};
       const signal = opts?.signal;
       const unsubscribe = (): void => {
+        if (!subCleanups.delete(unsubscribe)) return;
         subscribers.delete(listener);
-        subCleanups.delete(unsubscribe);
         signal?.removeEventListener("abort", unsubscribe);
       };
       if (signal?.aborted) return unsubscribe;

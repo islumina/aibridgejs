@@ -38,7 +38,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 - `createBridge({ adapter, timeoutMs? })` 用單一 adapter 建立 bridge。
 - `bridge.ready({ signal }?)` 等待 adapter ready。
-- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` 發送 request 並解析 remote response payload。`timeoutMs`（預設 10 秒）從進入 `call()` 時開始計算，涵蓋等待 ready、`adapter.post()` 與等待 response 的時間。
+- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` 發送 request 並解析 remote response payload。時限預設沿用 bridge 的 `timeoutMs`（未設定時為 10 秒），從進入 `call()` 時開始計算，涵蓋等待 ready、`adapter.post()` 與等待 response 的時間。
 - `bridge.emit(event, payload?, { signal, timeoutMs }?)` 在 ready 後送出 fire-and-forget event；選用的 `signal` / `timeoutMs` 可取消或限制單次 emit 的時間。
 - `bridge.on<T>(event, listener, { signal, once }?)` 訂閱 inbound event；`listener` 必須是函式。
 - `bridge.platform()` 回傳 `"iframe"`、`"flutter"`、`"mock"` 或 `"unknown"`。
@@ -54,7 +54,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | `aibridgejs/flutter` | Flutter InAppWebView | 使用 `window.flutter_inappwebview.callHandler`；ready 會做 feature check。 |
 | `aibridgejs/detect` | host selection | 依 host capability 選 flutter / iframe / mock。 |
 
-自訂 adapter 需實作 `ready`、`post`、`subscribe`、`dispose`。傳給 `ready()` 的 signal 以每一輪 readiness 為單位；`reset()` 會以 `BridgeResetError`、`dispose()` 會以 `BridgeDisposedError` 中止它，adapter 必須在 abort 時移除自己的 listener。
+自訂 adapter 需實作 `ready`、`post`、`subscribe`、`dispose`。每輪 readiness 都有自己的 signal。只有在該輪尚未完成時，`reset()` 才會以 `BridgeResetError`、`dispose()` 才會以 `BridgeDisposedError` 中止它。該輪完成、失敗或中止時，adapter 都必須移除等待 readiness 的 listener。
 
 ## 注意事項
 
@@ -73,9 +73,9 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 - 短索引：[`llms.txt`](llms.txt)
 - 完整生成內容：[`llms-full.txt`](llms-full.txt)
-- 穩定度契約：[`STABILITY.md`](STABILITY.md)
-- 目前 review backlog：[`REVIEW.md`](REVIEW.md)
-- 版本紀錄：[`CHANGELOG.md`](CHANGELOG.md)
+- 穩定度契約：[`STABILITY.md`](https://github.com/islumina/aibridgejs/blob/main/STABILITY.md)
+- 目前 review backlog：[`REVIEW.md`](https://github.com/islumina/aibridgejs/blob/main/REVIEW.md)
+- 版本紀錄：[`CHANGELOG.md`](https://github.com/islumina/aibridgejs/blob/main/CHANGELOG.md)
 
 ## License
 

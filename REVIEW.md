@@ -1,6 +1,6 @@
 # aibridgejs Review
 
-Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical findings are summarised; only still-relevant risks remain expanded.
+Current review state after the 0.7.x patch review. Fixed historical findings are summarised; only still-relevant risks remain expanded.
 
 ## Current Known Issues / Backlog
 
@@ -10,9 +10,24 @@ Current review state after the 2026-12-10 ai*js 0.7.0 pass. Fixed historical fin
 | P3 | Disabled timeout | Documented | `timeoutMs <= 0` can leave a call pending indefinitely unless paired with `AbortSignal` (`reset()`/`dispose()` still reclaim it). |
 | P3 | Payload shape | Documented | Payloads are JSON-safe by convention, not runtime schema-validated. |
 | P3 | iframe source fallback | Documented | When no `postTarget`/`expectedSource` can be inferred, origin-only validation applies. |
+| P2 | BR-09 · Cancelled sends on a pending readiness promise | Deferred | A timed-out or aborted send keeps its promise reaction and payload until the round releases them. Replacing promise chaining with a removable queue needs a decision on ordering relative to external waiters. |
+| P2 | BR-10 · Cancelled Flutter readiness waiters | Deferred | Until native readiness settles, its shared promise retains reactions for aborted waiters. A removable waiter list needs to preserve completion order relative to direct callers of `ready()`. |
+| P2 | BR-11 · Re-entering `ready()` inside `adapter.ready()` | Deferred | A synchronous nested call can start a second readiness attempt. Sharing the first promise could make an adapter that awaits its nested call wait on itself. |
+| P2 | BR-12 · Sending inside `adapter.ready()` | Deferred | A nested send can post ahead of the initiating send. Enforcing FIFO here would reverse the observable order of adapter posts. |
+| P3 | BR-13 · Direct adapter subscriber removal during dispatch | Deferred | The current adapter snapshot still invokes a sibling after disposal or removal during delivery. Skipping it would change the callback sequence for direct subscribers. |
+| P3 | BR-14 · Flutter detection with a non-callable handler | Deferred | A truthy non-function `callHandler` selects Flutter. Requiring a function would select a different platform and could expose an iframe construction error. |
+| P3 | BR-15 · Unserialisable iframe origin in a misuse diagnostic | Deferred | A bigint or cyclic `targetOrigin` throws `TypeError` during error formatting. Reporting `BridgeError` for these values would change the thrown class. |
 
 ## Fixed Summary
 
+- BR-08: both published READMEs, the short LLM index and all four adapter factories now point to the repository copies of the guides omitted from npm.
+- BR-07: the emit deadline JSDoc covers `Infinity` and aborting an untimed emit with its own signal.
+- BR-06: the public docs now distinguish the bridge-wide 10 s default from the per-call fallback to the configured bridge timeout.
+- BR-05: the stable contract, both guides and adapter JSDoc now distinguish pending readiness signals from settled ones.
+- BR-04: a caller aborted inside `adapter.ready()` receives its own abort reason. Other waiters can still observe the shared round’s result.
+- BR-03: when an adapter resets the bridge during startup, the original waiter observes its reset and the replacement round retains its own cached result.
+- BR-02: inactive adapter unsubscribe handles are inert, including handles returned for pre-aborted signals and handles invoked again after resubscribing.
+- BR-01: `dispose()` walks the saved listener sets in registration order. A large listener set can no longer interrupt teardown with a stack overflow.
 - `subscribe()` on the `iframe`, `flutter`, and `mock` adapters attaches `signal.addEventListener` before adding to `subscribers`/`subCleanups`, so a malformed `signal` never leaks a subscriber or breaks `adapter.dispose()`.
 - `bridge.call()` and `bridge.emit()` attach `signal.addEventListener` before adding the operation to `inflight` or starting its timer, so a malformed `signal` rejects without leaking an `inflight` entry into `reset()`/`dispose()`.
 - Enabled `minify: true` in `tsup.config.ts` (0.7.0, matching `aiecsjs`); measured gzip closures are `index` 2,411 / 3,500 B, `mock` 1,125 / 1,600 B, `iframe` 1,474 / 2,200 B, `flutter` 1,502 / 2,100 B, and `detect` 2,804 / 4,500 B (budgets unchanged).

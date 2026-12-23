@@ -38,7 +38,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 - `createBridge({ adapter, timeoutMs? })` creates a bridge around one adapter.
 - `bridge.ready({ signal }?)` waits for adapter readiness.
-- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` sends a request and resolves with the remote response payload. `timeoutMs` (default 10 s) is measured from `call()` entry and covers the readiness wait, `adapter.post()` and the response wait.
+- `bridge.call<T>(method, payload?, { timeoutMs, signal }?)` sends a request and resolves with the remote response payload. The deadline defaults to the bridge's `timeoutMs` (10 s unless configured), starts at `call()` entry and covers the readiness wait, `adapter.post()` and the response wait.
 - `bridge.emit(event, payload?, { signal, timeoutMs }?)` sends a fire-and-forget event after readiness; the optional `signal` / `timeoutMs` cancel or time-bound a single emit.
 - `bridge.on<T>(event, listener, { signal, once }?)` subscribes to inbound events; `listener` must be a function.
 - `bridge.platform()` returns `"iframe"`, `"flutter"`, `"mock"`, or `"unknown"`.
@@ -54,7 +54,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 | `aibridgejs/flutter` | Flutter InAppWebView | Uses `window.flutter_inappwebview.callHandler`; readiness is feature-checked. |
 | `aibridgejs/detect` | Host selection | Chooses flutter/iframe/mock based on host capabilities. |
 
-Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `ready()` is per readiness round; it aborts on `reset()` (reason `BridgeResetError`) and `dispose()` (reason `BridgeDisposedError`); adapters must detach their listeners on abort.
+Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `adapter.ready()` belongs to one readiness round. While the round is pending, `reset()` aborts it with `BridgeResetError` and `dispose()` aborts it with `BridgeDisposedError`. Adapters must release readiness listeners when the round settles or aborts.
 
 ## Sharp Edges
 
@@ -73,9 +73,9 @@ Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal
 
 - Short index: [`llms.txt`](llms.txt)
 - Full generated context: [`llms-full.txt`](llms-full.txt)
-- Stability contract: [`STABILITY.md`](STABILITY.md)
-- Current review backlog: [`REVIEW.md`](REVIEW.md)
-- Release history: [`CHANGELOG.md`](CHANGELOG.md)
+- Stability contract: [`STABILITY.md`](https://github.com/islumina/aibridgejs/blob/main/STABILITY.md)
+- Current review backlog: [`REVIEW.md`](https://github.com/islumina/aibridgejs/blob/main/REVIEW.md)
+- Release history: [`CHANGELOG.md`](https://github.com/islumina/aibridgejs/blob/main/CHANGELOG.md)
 
 ## License
 
