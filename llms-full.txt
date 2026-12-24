@@ -14,7 +14,7 @@ The short index lives at `llms.txt` (see https://llmstxt.org/).
 
 Transport-agnostic bridge core for iframe, Flutter InAppWebView, and in-memory mock runtimes. It moves JSON-safe request/response/event envelopes across an adapter while keeping host coupling outside the core.
 
-> **Status: 0.7.1 - stable 1.0-track core.** Root, mock, iframe, flutter, and detect subpaths are shipped.
+> **Status: 0.7.2 - stable 1.0-track core.** Root, mock, iframe, flutter, and detect subpaths are shipped.
 
 ## Install
 
@@ -143,7 +143,7 @@ aibridgejs keeps a small stable bridge core and isolates host-specific behavior 
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
-## [Unreleased]
+## [0.7.2] - 2026-12-23
 
 - Fixed: `dispose()` now releases the adapter and its subscriptions even when one event has more listeners than the engine permits as function arguments.
 - Fixed: on the mock, iframe and Flutter adapters, an inactive unsubscribe handle now leaves an active subscription using the same callback intact.
