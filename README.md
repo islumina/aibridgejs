@@ -56,6 +56,33 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 Custom adapters implement `ready`, `post`, `subscribe` and `dispose`. The signal passed to `adapter.ready()` belongs to one readiness round. While the round is pending, `reset()` aborts it with `BridgeResetError` and `dispose()` aborts it with `BridgeDisposedError`. Adapters must release readiness listeners when the round settles or aborts.
 
+### Answering a mock call
+
+The mock loops requests back to subscribers but never answers them automatically. Without a reply, `bridge.call()` times out by default. Subscribe before calling and use `adapter.receive()` to reply with the request's `id`. The subscriber also sees replies, so handle only requests.
+
+```ts
+import { createBridge } from "aibridgejs";
+import { createMockAdapter } from "aibridgejs/mock";
+
+const adapter = createMockAdapter();
+adapter.subscribe((request) => {
+  if (request.kind !== "request") return;
+  queueMicrotask(() => {
+    adapter.receive({
+      kind: "response", id: request.id, timestamp: Date.now(),
+      ok: true, payload: { echo: request.method },
+    });
+  });
+});
+
+const bridge = createBridge({ adapter });
+const result = await bridge.call<{ echo: string }>("ping");
+console.log(result.echo); // "ping"
+bridge.dispose();
+```
+
+To reject the call with `BridgeRemoteError`, replace the `ok` and `payload` line with `ok: false, error: { code: "E_AUTH", message: "Token expired" }`. The `error` object can also include an optional `detail` field.
+
 ## Sharp Edges
 
 - Payloads must be JSON-safe. The bridge does not validate cloneability or schema; validate at app boundaries.
