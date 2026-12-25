@@ -2,6 +2,10 @@
 
 All notable changes to aibridgejs are summarized here. Older release detail was condensed after the 2026-06-10 review wave.
 
+## [Unreleased]
+
+- Docs: showed how to answer `bridge.call()` with a success or error response using the mock adapter's `subscribe()` and `receive()`.
+
 ## [0.7.2] - 2026-12-23
 
 - Fixed: `dispose()` now releases the adapter and its subscriptions even when one event has more listeners than the engine permits as function arguments.
