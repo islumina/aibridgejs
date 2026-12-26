@@ -54,7 +54,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 - `bridge.emit(event, payload?, { signal, timeoutMs }?)` sends a fire-and-forget event after readiness; the optional `signal` / `timeoutMs` cancel or time-bound a single emit.
 - `bridge.on<T>(event, listener, { signal, once }?)` subscribes to inbound events; `listener` must be a function.
 - `bridge.platform()` returns `"iframe"`, `"flutter"`, `"mock"`, or `"unknown"`.
-- `bridge.reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`, cancels the current readiness round, and forgets cached readiness so the next `ready()`/`call()`/`emit()` re-awaits `adapter.ready()`. Registered `on()` listeners and the adapter subscription are untouched; only `dispose()` removes them.
+- `bridge.reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`, cancels the current readiness round, and forgets cached readiness so the next `ready()`/`call()`/`emit()` re-awaits `adapter.ready()`. Registered `on()` listeners and the adapter subscription are untouched.
 - `bridge.dispose()` is idempotent, permanent teardown: in-flight `call()`s and `emit()`s reject with `BridgeDisposedError` and every listener is removed.
 
 ## Adapters
@@ -100,8 +100,8 @@ To reject the call with `BridgeRemoteError`, replace the `ok` and `payload` line
 - Payloads must be JSON-safe. The bridge does not validate cloneability or schema; validate at app boundaries.
 - `call()` and `emit()` both support per-call `signal` and `timeoutMs`. For `emit()` these are opt-in: omitted, it is unbounded but reclaimable (it waits for readiness and adapter `post()` with no time bound; only `reset()` or `dispose()` settle it early).
 - `timeoutMs <= 0` or `Infinity` disables the timer, `NaN` falls back to the default, and values above 2,147,483,647 are clamped to it. Pair a disabled timer with an `AbortSignal` if the remote side may hang.
-- `reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`; registered `on()` listeners and the adapter subscription are untouched, and only `dispose()` removes them.
-- A rejected `adapter.ready()` is cached: later `ready()`/`call()`/`emit()` reject with the same error until `reset()` starts a new readiness round.
+- `reset()` rejects pending `call()`s and in-flight `emit()`s with `BridgeResetError`. Registered `on()` listeners and the adapter subscription are untouched.
+- If `adapter.ready()` rejects, later `ready()`, `call()` and `emit()` requests reject with the same error until `reset()` clears the cache. The next `ready()`, `call()` or `emit()` starts a new readiness round.
 - iframe security depends on exact origin allowlisting and `event.source` matching. `expectedSource` defaults to `postTarget` (or the inferred `host.parent` / `host`, treating `undefined` as omitted); pass `expectedSource: null` explicitly to opt out to origin-only validation, or pass the exact peer `Window` reference whenever same-origin frames share the channel.
 - Flutter readiness failures are adapter-level errors; keep native handler names stable across app releases.
 - Misuse throws `BridgeError` with an `aibridgejs: ` message prefix before any side effect: a missing options object, an adapter or host missing required methods, a non-function listener, or an iframe `targetOrigin` that is not an exact origin.
