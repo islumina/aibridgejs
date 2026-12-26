@@ -1,7 +1,7 @@
 # aibridgejs
 Send requests and events to a game host. Handle inbound requests with adapter.subscribe() because the bridge ignores them.
 
-Install with `npm install aibridgejs@latest`. Without `@latest`, npm on Node 20 or older silently installs the older 0.6.0.
+Install with `npm install aibridgejs`.
 
 ## Imports
 
