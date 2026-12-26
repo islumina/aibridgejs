@@ -4,7 +4,11 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 
 ## [Unreleased]
 
+- Docs: clarified which listeners survive `reset()` and when the next readiness round starts.
+- `engines.node` is now `>=18.0.0` (was `>=22.0.0`). The shipped code runs on Node 18 and 20; only the build and test tools need Node 22. With the old range, `npm install aibridgejs` on Node 18 or 20 installed 0.6.0 without a warning. CI now loads every entry point on Node 18 and 20.
 - Docs: showed how to answer `bridge.call()` with a success or error response using the mock adapter's `subscribe()` and `receive()`.
+- Docs: every public export now has a comment in the type declarations.
+- Docs: `llms.txt` is now a short guide with imports, an example and the rules that signatures do not show. `llms-full.txt` no longer repeats the changelog and the contributor rules.
 
 ## [0.7.2] - 2026-12-23
 

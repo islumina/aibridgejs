@@ -1,10 +1,64 @@
 # aibridgejs
+Send requests and events to a game host. Handle inbound requests with adapter.subscribe() because the bridge ignores them.
 
-Transport-neutral JSON envelope bridge for iframe, Flutter, and mock adapters.
+Install with `npm install aibridgejs`.
 
-- Start: README.md
-- Stability: https://github.com/islumina/aibridgejs/blob/main/STABILITY.md
-- Current backlog: https://github.com/islumina/aibridgejs/blob/main/REVIEW.md
-- Changelog: https://github.com/islumina/aibridgejs/blob/main/CHANGELOG.md
-- Full generated context: llms-full.txt
-- Rules for AI agents maintaining this repo (repo only, not in the npm package): https://github.com/islumina/aibridgejs/blob/main/AGENTS.md
+## Imports
+
+No entry point needs an optional peer.
+
+- aibridgejs exports createBridge, BridgeError and the types Bridge, BridgeAdapter and BridgeEnvelope.
+- aibridgejs/mock exports createMockAdapter for tests.
+- aibridgejs/iframe exports createIframeAdapter for postMessage.
+- aibridgejs/flutter exports createFlutterAdapter for Flutter InAppWebView.
+- aibridgejs/detect exports detectBridgeAdapter. It prefers Flutter, then iframe, then mock.
+
+## Example
+
+```ts
+import { createBridge } from "aibridgejs";
+import { createMockAdapter } from "aibridgejs/mock";
+
+const adapter = createMockAdapter();
+adapter.subscribe(msg => {
+  if (msg.kind !== "request" || msg.method !== "level/load") return;
+  adapter.receive({
+    kind: "response", id: msg.id, timestamp: Date.now(),
+    ok: true, payload: 3
+  });
+});
+
+const bridge = createBridge({ adapter, timeoutMs: 2000 });
+try {
+  bridge.on("level/start", level => console.log(level), { once: true });
+  const level = await bridge.call("level/load");
+  if (typeof level !== "number" || !Number.isSafeInteger(level) || level < 1) {
+    throw new Error("Invalid level");
+  }
+  await bridge.emit("level/start", level, { timeoutMs: 500 });
+} finally {
+  bridge.dispose();
+}
+```
+
+## Rules
+
+- Send JSON-safe payloads. Neither `call<T>` nor `on<T>` validates T. The mock loops messages back by reference and never generates replies.
+- The bridge silently drops inbound messages with empty names or IDs or without a finite timestamp. Replies also need a boolean `ok`.
+- call() matches replies by id. Success yields the payload or undefined if absent. A reply with ok: false rejects with BridgeRemoteError.
+- Both sends wait for readiness. emit() resolves when post() succeeds, without waiting for a reply.
+- Deadlines start before readiness. call() inherits the bridge timeout (10,000 ms by default). emit() has no default deadline. Timeouts reject with BridgeTimeoutError.
+- NaN acts like an omitted timeoutMs. Non-positive values and Infinity disable the timer. Finite delays are capped at 2,147,483,647 ms.
+- Aborting call(), emit() or ready() rejects that wait with signal.reason. Shared readiness continues. Posted messages cannot be recalled.
+- on() returns an unsubscribe function. Listeners run synchronously and share one payload. The bridge skips removed listeners, removes once listeners before calling them and swallows synchronous exceptions.
+- reset() clears cached readiness, including failures. It rejects pending sends with BridgeResetError and keeps listeners.
+- dispose() removes listeners and disposes the adapter. Afterwards, call() and emit() reject with BridgeDisposedError. ready(), on(), platform() and reset() throw it synchronously.
+- Iframes require an exact targetOrigin without a path or trailing slash. expectedSource defaults to the post target or null if none exists. null disables source checks.
+
+## More
+
+See dist/index.d.ts, dist/mock/index.d.ts, dist/iframe/index.d.ts, dist/flutter/index.d.ts, dist/detect/index.d.ts and their re-exports for exact signatures and notes. See README.md for longer explanations.
+
+- https://github.com/islumina/aibridgejs/blob/main/STABILITY.md
+- https://github.com/islumina/aibridgejs/blob/main/CHANGELOG.md
+- https://github.com/islumina/aibridgejs/blob/main/AGENTS.md covers repo maintenance, not package use.

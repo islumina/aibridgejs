@@ -42,7 +42,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 - `bridge.emit(event, payload?, { signal, timeoutMs }?)` 在 ready 後送出 fire-and-forget event；選用的 `signal` / `timeoutMs` 可取消或限制單次 emit 的時間。
 - `bridge.on<T>(event, listener, { signal, once }?)` 訂閱 inbound event；`listener` 必須是函式。
 - `bridge.platform()` 回傳 `"iframe"`、`"flutter"`、`"mock"` 或 `"unknown"`。
-- `bridge.reset()` 會用 `BridgeResetError` 拒絕 pending 的 `call()` 與進行中的 `emit()`，取消目前這一輪 readiness，並清除快取的 ready 狀態，讓下一次 `ready()` / `call()` / `emit()` 重新等待 `adapter.ready()`。已註冊的 `on()` listener 與 adapter subscription 不受影響；只有 `dispose()` 會移除它們。
+- `bridge.reset()` 會用 `BridgeResetError` 拒絕 pending 的 `call()` 與進行中的 `emit()`，取消目前這一輪 readiness，並清除快取的 ready 狀態，讓下一次 `ready()` / `call()` / `emit()` 重新等待 `adapter.ready()`。已註冊的 `on()` listener 與 adapter subscription 不受影響。
 - `bridge.dispose()` 是可重複呼叫的永久 teardown：進行中的 `call()` 與 `emit()` 會以 `BridgeDisposedError` reject，所有 listener 都會被移除。
 
 ## Adapters
@@ -61,8 +61,8 @@ await bridge.emit("analytics/event", { name: "opened" });
 - Payload 必須 JSON-safe。bridge 不驗證 cloneability 或 schema；請在 app 邊界驗證。
 - `call()` 與 `emit()` 都支援單次 `signal` 與 `timeoutMs`。`emit()` 的選項是 opt-in：省略時沒有時間上限但可回收（等待 ready 與 adapter `post()`，無時間限制；只有 `reset()` 或 `dispose()` 會提前結束它）。
 - `timeoutMs <= 0` 或 `Infinity` 會關閉 timer，`NaN` 會改用預設值，超過 2,147,483,647 的值會被限制在這個上限。關閉 timer 時若 remote 可能 hang，請搭配 `AbortSignal`。
-- `reset()` 會用 `BridgeResetError` 拒絕 pending 的 `call()` 與進行中的 `emit()`；已註冊的 `on()` listener 與 adapter subscription 不受影響，只有 `dispose()` 會移除它們。
-- `adapter.ready()` 失敗的結果會被快取：之後的 `ready()` / `call()` / `emit()` 都會以同一個錯誤 reject，直到 `reset()` 開始新一輪 readiness。
+- `reset()` 會用 `BridgeResetError` 拒絕 pending 的 `call()` 與進行中的 `emit()`。已註冊的 `on()` listener 與 adapter subscription 不受影響。
+- 如果 `adapter.ready()` 失敗，後續的 `ready()`、`call()` 或 `emit()` 都會以相同的錯誤拒絕，直到 `reset()` 清除快取。下一次呼叫其中一個方法時才會開始新一輪 readiness。
 - iframe 安全性依賴精確 origin allowlist 與 `event.source` 比對。`expectedSource`（包含傳入 `undefined` 時）預設會衍生自 `postTarget`（或推論出的 `host.parent` / `host`）；若要退回僅驗證 origin，請明確傳入 `expectedSource: null`；若同 origin 有多個框架共用通道，請傳入明確的對端 `Window` 參考。
 - Flutter readiness error 屬於 adapter-level；native handler 名稱要跟 app release 一起穩定管理。
 - 誤用會在任何副作用發生前拋出帶有 `aibridgejs: ` 前綴訊息的 `BridgeError`：缺少 options 物件、adapter 或 host 缺少必要方法、listener 不是函式，或 iframe `targetOrigin` 不是精確 origin。
@@ -71,7 +71,7 @@ await bridge.emit("analytics/event", { name: "opened" });
 
 ## AI Context
 
-- 短索引：[`llms.txt`](llms.txt)
+- 給 AI agent 的短指南：[`llms.txt`](llms.txt)
 - 完整生成內容：[`llms-full.txt`](llms-full.txt)
 - 穩定度契約：[`STABILITY.md`](https://github.com/islumina/aibridgejs/blob/main/STABILITY.md)
 - 目前 review backlog：[`REVIEW.md`](https://github.com/islumina/aibridgejs/blob/main/REVIEW.md)
