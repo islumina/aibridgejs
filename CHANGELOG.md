@@ -5,6 +5,8 @@ All notable changes to aibridgejs are summarized here. Older release detail was 
 ## [Unreleased]
 
 - Docs: showed how to answer `bridge.call()` with a success or error response using the mock adapter's `subscribe()` and `receive()`.
+- Docs: every public export now has a comment in the type declarations.
+- Docs: `llms.txt` is now a short guide with imports, an example and the rules that signatures do not show. `llms-full.txt` no longer repeats the changelog and the contributor rules.
 
 ## [0.7.2] - 2026-12-23
 

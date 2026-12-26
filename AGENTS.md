@@ -42,7 +42,7 @@ Development and maintenance run primarily through the Codex CLI on the owner's m
 1. Write the regression test first, in `test/` next to the existing tests for that module, and confirm it fails against the current `src/`.
 2. Make the smallest fix that turns it green. One defect per commit.
 3. Update `CHANGELOG.md` under `## [Unreleased]` (add the heading if it is missing) and the matching `REVIEW.md` row.
-4. After editing any file that `scripts/build-llms-full.mjs` concatenates (`README.md`, `CHANGELOG.md`, `STABILITY.md`, `CONTRIBUTING.md`, and `examples/README.md` where the script lists it), run `pnpm build:llms` so `llms-full.txt` matches. `llms.txt` is maintained by hand.
+4. After editing any file that `scripts/build-llms-full.mjs` concatenates (`README.md`, `STABILITY.md`, and `examples/README.md` where the script lists it), run `pnpm build:llms` so `llms-full.txt` matches. `llms.txt` is maintained by hand.
 5. The status banner in `README.md` and `README_ZHTW.md` must name the `package.json` version (`pnpm verify:docs` checks this).
 6. Behaviour changes outside the stated task, semantic side effects, and anything that could be a breaking change go to the owner as a question. Do not decide them yourself.
 

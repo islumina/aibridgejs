@@ -8,8 +8,17 @@ import { invalid, isObject } from "../internal.js";
 import { createMockAdapter } from "../mock/index.js";
 import type { BridgeAdapter } from "../types.js";
 
+/**
+ * `detectBridgeAdapter()` prefers Flutter, then iframe for a distinct parent, then mock.
+ * Invalid settings for the selected adapter throw instead of triggering a fallback.
+ */
 export interface DetectOptions {
+  /** Required when iframe wins. Omitting it or its exact `targetOrigin` throws `BridgeError`. */
   iframe?: IframeAdapterOptions;
+  /**
+   * Used when `flutter_inappwebview.callHandler` is truthy and both host listener methods
+   * are callable, even if the host also has a parent.
+   */
   flutter?: FlutterAdapterOptions;
 }
 

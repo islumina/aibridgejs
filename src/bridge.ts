@@ -78,6 +78,11 @@ function clampDelay(timeoutMs: number): number | undefined {
   return Math.min(timeoutMs, MAX_TIMER_DELAY_MS);
 }
 
+/**
+ * Returns a bridge subscribed to the adapter. The first `ready()`, `call()` or `emit()`
+ * starts the readiness check. Throws `BridgeError` for missing or non-object options or
+ * an adapter lacking `ready`, `post`, `subscribe` or `dispose` methods.
+ */
 export function createBridge(options: BridgeOptions): Bridge {
   if (!isObject(options)) invalid("options", "an object");
   const adapter = options.adapter;
