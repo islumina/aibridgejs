@@ -2,6 +2,10 @@
 
 aibridgejs keeps a small stable bridge core and isolates host-specific behavior in subpath adapters.
 
+## What 1.0 covers
+
+From 1.0.0, every surface marked Stable below, and the behaviour this file documents for it, follows semantic versioning: removing or changing it incompatibly needs a new major version. Nothing in this package is experimental. The known behaviours marked "Kept as the 1.0 behaviour" in the repository's `REVIEW.md` are included. Where one of them differs from a general rule below, `REVIEW.md` describes the exception.
+
 ## Stable Surface
 
 | Surface | Status | Notes |

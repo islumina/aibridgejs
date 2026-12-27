@@ -6,7 +6,7 @@ Current review state after the 0.7.x patch review. Fixed historical findings are
 
 | Priority | Area | Status | Notes |
 | --- | --- | --- | --- |
-| P3 | Empty or non-string `method` / `event` names | Documented | Kept as the 1.0 behaviour. `call("")`, `emit("")` and `on("")` are accepted, but every conforming peer (and the bridge's own `isValidEnvelope()`) drops envelopes whose `method`/`event` is not a non-empty string, so such a call can only time out and such an emit or listener is a silent no-op. Deferred: the ai*js 0.6.0 argument-validation rule covers options objects, callbacks and numbers, not names; adding the throw is a breaking change best decided with the 1.0 surface freeze. |
+| P3 | Empty or non-string `method` / `event` names | Documented | Kept as the 1.0 behaviour. `call("")`, `emit("")` and `on("")` are accepted, but every conforming peer (and the bridge's own `isValidEnvelope()`) drops envelopes whose `method`/`event` is not a non-empty string, so such a call can only time out and such an emit or listener is a silent no-op. The ai*js argument-validation rule covers options objects, callbacks and numbers, not names; adding the throw would be a breaking change. |
 | P3 | Disabled timeout | Documented | `timeoutMs <= 0` can leave a call pending indefinitely unless paired with `AbortSignal` (`reset()`/`dispose()` still reclaim it). |
 | P3 | Payload shape | Documented | Payloads are JSON-safe by convention, not runtime schema-validated. |
 | P3 | iframe source fallback | Documented | When no `postTarget`/`expectedSource` can be inferred, origin-only validation applies. |
@@ -16,7 +16,7 @@ Current review state after the 0.7.x patch review. Fixed historical findings are
 | P2 | BR-12 · Sending inside `adapter.ready()` | Documented | Kept as the 1.0 behaviour. A nested send can post ahead of the initiating send. Enforcing FIFO here would reverse the observable order of adapter posts. |
 | P3 | BR-13 · Direct adapter subscriber removal during dispatch | Documented | Kept as the 1.0 behaviour. The current adapter snapshot still invokes a sibling after disposal or removal during delivery. Skipping it would change the callback sequence for direct subscribers. |
 | P3 | BR-14 · Flutter detection with a non-callable handler | Documented | Kept as the 1.0 behaviour. A truthy non-function `callHandler` selects Flutter. Requiring a function would select a different platform and could expose an iframe construction error. |
-| P3 | BR-15 · Unserialisable iframe origin in a misuse diagnostic | Deferred | A bigint or cyclic `targetOrigin` throws `TypeError` during error formatting. Reporting `BridgeError` for these values would change the thrown class. |
+| P3 | BR-15 · Unserialisable iframe origin in a misuse diagnostic | Documented | Kept as the 1.0 behaviour. A bigint or cyclic `targetOrigin` throws `TypeError` during error formatting. Reporting `BridgeError` for these values would change the thrown class. |
 
 ## Fixed Summary
 
